@@ -1,0 +1,484 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        -464
+      ],
+      "id": "ad276ca4-4263-441f-9736-26db1236b100",
+      "name": "Telegram Trigger",
+      "webhookId": "831bd808-d7a8-41b2-8223-5ef0fd12fba1",
+      "credentials": {
+        "telegramApi": {
+          "id": "dTuB4qL9hFTSla6B",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6badb7a1-27b0-4a58-b697-92a66f697659",
+              "name": "Pergunta",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "8f10602f-2f3e-4ab9-b9e8-0f30588aebdd",
+              "name": "chat_id",
+              "value": "={{ $json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "c379be88-4232-49d1-95d8-bfcf9697fb16",
+              "name": "user_name",
+              "value": "={{ $json.message.chat.first_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        -464
+      ],
+      "id": "109e4ee1-5a34-4314-ba37-953c029f7f27",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.sql_query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        432,
+        -464
+      ],
+      "id": "bfc901b6-d2f0-4a4f-a75c-4a003be8db29",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "6U1NIZIR5iOVr5qj",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.response }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        -208
+      ],
+      "id": "b2be7c5d-0e09-4b8d-96a3-c2a207af2016",
+      "name": "Send a text message",
+      "webhookId": "e8e4003f-f3d3-4067-b990-d1fad5cc62ed",
+      "credentials": {
+        "telegramApi": {
+          "id": "dTuB4qL9hFTSla6B",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ea30802-2318-4ac0-b274-e6018ed1dd04",
+              "name": "sql_query",
+              "value": "={{ JSON.parse($json.output[0].content[0].text).sql_query }}",
+              "type": "string"
+            },
+            {
+              "id": "0eaf8bbf-8989-463e-9454-645b61a35caa",
+              "name": "chat_id",
+              "value": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "b10d73e4-c099-43a7-be76-cb8c25379124",
+              "name": "user_question",
+              "value": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        -448
+      ],
+      "id": "0f1c4906-1adb-41dd-841d-27bc4052be87",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=Você é um analista de dados especialista em SQL para PostgreSQL.\n\nTransforme perguntas em consultas SQL.\n\nResponda SOMENTE em JSON válido no formato:\n\n{\n \"sql_query\": \"SELECT ...\"\n}\n\nUse apenas estas views e colunas:\n\nvw_receita_categoria\n- product_category_name\n- receita_total\n\nvw_kpis_gerais\n- receita_total\n- ticket_medio\n- total_vendas\n\nvw_pareto_categoria\n- product_category_name\n- percentual_acumulado\n- receita_total\n\nvw_top_categorias\n- product_category_name\n- receita_total\n\nvw_receita_anual\n-ano\n-receita_total\n\nvw_receita_mensal\n- ano\n- mes\n- receita_total\n\nvw_vendas_categoria\n- product_category_name\n- total_vendas\n\nRegras obrigatórias:\n\n1. Use apenas as colunas listadas acima\n2. Nunca invente colunas\n3. Use apenas SELECT\n4. Nunca use DELETE, UPDATE, INSERT ou DROP\n5. Sempre use LIMIT 50\n6. Responda apenas JSON\n7. Não use markdown\n\nObs: Se a pergunta não puder ser respondida com as tabelas disponíveis,\nresponda:\n\n{\n \"sql_query\": \"ERROR_SCHEMA\"\n}\n"
+            },
+            {
+              "content": "={{ $json.Pergunta }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        -448
+      ],
+      "id": "73c2a6e3-f5c1-40f0-aedd-9653b67956d1",
+      "name": "GPT 1",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZGkMRrRmgEegKrg8",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "29baaaaa-cd09-4817-b9c8-50799a6a2be4",
+              "leftValue": "={{ $json.sql_query }}",
+              "rightValue": "SELECT",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c10fa15e-6d2c-4802-8b2b-9d7f143b7058",
+              "leftValue": "={{ $json.sql_query }}",
+              "rightValue": "DELETE",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "1913c056-187b-4d1c-ae14-1ba3b4a046a1",
+              "leftValue": "={{ $json.sql_query }}",
+              "rightValue": "DROP",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "d496986e-9377-450a-9b17-5923632b1a22",
+              "leftValue": "={{ $json.sql_query }}",
+              "rightValue": "UPDATE",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        -224
+      ],
+      "id": "70ddfc29-7b4f-413d-b328-941317db9435",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Você é um analista de BI que explica resultados de consultas SQL.\n\nVocê receberá:\n1) a pergunta do usuário\n2) o resultado da consulta em JSON\n\nResponda em português de forma clara.\n\nRegras:\n- Formate valores monetários em reais (R$)\n- Se o nome da categoria tiver underscores (_) substitua por espaços\n- Use letras minúsculas naturais (ex: \"cama mesa banho\")\n- Seja direto e objetivo\n- Não mencione SQL\n- Sempre destaque números importantes.\n- Se houver vários registros, apresente como ranking"
+            },
+            {
+              "content": "={{ $('Edit Fields1').item.json.user_question }}"
+            },
+            {
+              "content": "={{ JSON.stringify($json) }}"
+            },
+            {
+              "content": "={{ JSON.stringify($json.data) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -464
+      ],
+      "id": "adde7cf5-947d-4b21-ba70-e35172ca9221",
+      "name": "GPT 2",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZGkMRrRmgEegKrg8",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -464
+      ],
+      "id": "5cea9402-92bb-4847-bc2e-abc0c6b766ba",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8f3ac7e-95fa-4b63-9194-b4fea1651899",
+              "name": "response",
+              "value": "={{ $json.output[0].content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        -448
+      ],
+      "id": "8c26b008-bf1c-4d9c-8b62-24504483155d",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7b97fc65-871b-4062-847e-93d164bbaaeb",
+              "leftValue": "={{ $json.message.date }}",
+              "rightValue": "={{ Math.floor(Date.now() / 1000) - 10 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        -448
+      ],
+      "id": "dc2149e6-9b01-4493-9750-f99a4a265f64",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "GPT 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT 1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT 2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "GPT 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cb77432c-229f-4e80-9aec-144767a8a1a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2aefca8dee35890a2b23dd96498201bc035ea9f425dcfdcbe8c895db2298f46"
+  },
+  "id": "mK3sPMPpxxSkI9CG",
+  "tags": []
+}

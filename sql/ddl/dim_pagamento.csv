@@ -1,0 +1,6 @@
+sk_pagamento,payment_type
+1,not_defined
+2,boleto
+3,debit_card
+4,voucher
+5,credit_card
